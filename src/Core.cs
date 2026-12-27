@@ -138,7 +138,7 @@ namespace ZoneKeeper
 
     public class Config
     {
-        public const string Version = "0.9.1";
+        public const string Version = "0.9.2";
         const string FirstHotkey = "Alt+K";   // short, and hardly used by other programs. Not Ctrl+Alt with a letter: that is AltGr, which types something on many keyboards
         public string Hotkey = FirstHotkey;     // snaps the open apps to their zones
         public string OpenHotkey = "";          // optional: also opens the missing ones

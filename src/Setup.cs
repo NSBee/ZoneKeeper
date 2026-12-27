@@ -51,7 +51,7 @@ namespace ZoneKeeper
         {
             using (var k = Registry.CurrentUser.CreateSubKey(Entry))
             {
-                k.SetValue("DisplayName", "ZoneKeeper"); k.SetValue("DisplayVersion", Config.Version); k.SetValue("DisplayIcon", Exe); k.SetValue("Publisher", "ZoneKeeper"); k.SetValue("InstallLocation", Home); k.SetValue("UninstallString", "\"" + Exe + "\" --uninstall");
+                k.SetValue("DisplayName", "ZoneKeeper"); k.SetValue("DisplayVersion", Config.Version); k.SetValue("DisplayIcon", Exe); k.SetValue("Publisher", "ZoneKeeper"); k.SetValue("InstallLocation", Home); k.SetValue("UninstallString", "\"" + Exe + "\" --uninstall"); k.SetValue("QuietUninstallString", "\"" + Exe + "\" --uninstall --quiet");   // quiet: for tools like winget
                 k.SetValue("EstimatedSize", (int)(new FileInfo(Exe).Length / 1024)); k.SetValue("NoModify", 1); k.SetValue("NoRepair", 1);
             }
         }

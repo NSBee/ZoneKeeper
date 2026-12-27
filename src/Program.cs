@@ -225,20 +225,20 @@ namespace ZoneKeeper
             string root = Environment.GetEnvironmentVariable("ZK_ROOT"); if (root == null) return false;   // tests have their own places for everything
             Setup.Home = root + "\\Home"; Setup.Menu = root + "\\Menu"; Setup.Entry = "Software\\ZoneKeeperTest"; string api = Environment.GetEnvironmentVariable("ZK_API"); if (api != null) Updates.Latest = api;
 #endif
-            bool away = args.Contains("--uninstall"), now = args.Contains("--install"), only; if (!away && !now && !Setup.Elsewhere(exe)) return false;
+            bool away = args.Contains("--uninstall"), now = args.Contains("--install"), quiet = args.Contains("--quiet"), only; if (!away && !now && !Setup.Elsewhere(exe)) return false;
             // One question at a time: a second one would keep the program file in use while the first takes it away.
             using (var one = new Mutex(true, Single + "-setup", out only))
             {
-                if (!only) { if (now) { Environment.ExitCode = 1; return true; } IntPtr open = Native.FindWindow(null, Setup.Title); if (open != IntPtr.Zero) Native.SetForegroundWindow(open); return true; }
-                bool done = Place(exe, away, now); GC.KeepAlive(one); return done;
+                if (!only) { if (now || quiet) { Environment.ExitCode = 1; return true; } IntPtr open = Native.FindWindow(null, Setup.Title); if (open != IntPtr.Zero) Native.SetForegroundWindow(open); return true; }
+                bool done = Place(exe, away, now, quiet); GC.KeepAlive(one); return done;
             }
         }
-        static bool Place(string exe, bool away, bool now)
+        static bool Place(string exe, bool away, bool now, bool quiet)
         {
             if (away)
             {
-                using (var q = Setup.Farewell()) if (q.ShowDialog() != DialogResult.OK) return true;
-                if (!Stopped()) return true;
+                if (!quiet) using (var q = Setup.Farewell()) if (q.ShowDialog() != DialogResult.OK) return true;
+                if (!Stopped(quiet)) { Environment.ExitCode = 1; return true; }
 #if !TEST
                 if (SignIn.IsOn(exe)) SignIn.Set(false, exe);
 #endif
@@ -252,7 +252,7 @@ namespace ZoneKeeper
                 using (var q = Setup.Question(stay, newer))
                 { var a = q.ShowDialog(); if (a == DialogResult.No && stay) return false; if (a != DialogResult.OK) return true; }
             }
-            if (!Stopped()) { Environment.ExitCode = 1; return true; }
+            if (!Stopped(quiet)) { Environment.ExitCode = 1; return true; }
 #if TEST
             Setup.Install(exe);
 #else
@@ -260,7 +260,7 @@ namespace ZoneKeeper
 #endif
             Engine.DefaultStart(new AppRule { Launch = Setup.Exe, Args = have != null ? "--updated" : "" }); return true;
         }
-        static bool Stopped() { if (Setup.Quit(Single)) return true; MessageBox.Show("Please quit ZoneKeeper from its icon in the system tray first, and then try again.", "ZoneKeeper"); return false; }
+        static bool Stopped(bool quiet) { if (Setup.Quit(Single)) return true; if (!quiet) MessageBox.Show("Please quit ZoneKeeper from its icon in the system tray first, and then try again.", "ZoneKeeper"); return false; }
 
         [STAThread]
         static void Main(string[] args)
@@ -268,7 +268,7 @@ namespace ZoneKeeper
             Native.SetDefaultDllDirectories(0x800);   // before anything else: otherwise a library that someone planted in the Downloads folder would be used instead of the one from Windows
             bool mine, updated = args.Contains("--updated"); Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
             try { if (Placed(Application.ExecutablePath, args)) return; }
-            catch (Exception e) { if (!(e is IOException || e is UnauthorizedAccessException || e is System.Security.SecurityException)) throw; Environment.ExitCode = 1; MessageBox.Show("That did not work.\n\n" + e.Message, "ZoneKeeper"); return; }
+            catch (Exception e) { if (!(e is IOException || e is UnauthorizedAccessException || e is System.Security.SecurityException)) throw; Environment.ExitCode = 1; if (!args.Contains("--quiet")) MessageBox.Show("That did not work.\n\n" + e.Message, "ZoneKeeper"); return; }
             using (var once = new Mutex(true, Single, out mine))
             using (var again = new EventWaitHandle(false, EventResetMode.AutoReset, Single + "-open")) using (var quit = new EventWaitHandle(false, EventResetMode.AutoReset, Single + "-quit"))
             {
