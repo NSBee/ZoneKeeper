@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>How to open apps in the same place when Windows 11 starts</title>
-<meta name="description" content="Give each app its own zone on your screen, and it opens there when you sign in. Free, for Windows 11, and set up once.">
+<title>ZoneKeeper, FancyZones or Workspaces? A comparison for Windows 11</title>
+<meta name="description" content="FancyZones gives you zones, Workspaces opens your apps. ZoneKeeper does both in one small, free app for Windows 11. See how they compare.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#141316">
-<link rel="canonical" href="https://nsbee.github.io/ZoneKeeper/guide">
+<link rel="canonical" href="https://nsbee.github.io/ZoneKeeper/compare">
 <link rel="icon" href="src/app.ico">
 <meta property="og:type" content="article">
-<meta property="og:url" content="https://nsbee.github.io/ZoneKeeper/guide">
-<meta property="og:title" content="How to open apps in the same place when Windows 11 starts">
-<meta property="og:description" content="Give each app its own zone, and it opens there when you sign in.">
+<meta property="og:url" content="https://nsbee.github.io/ZoneKeeper/compare">
+<meta property="og:title" content="ZoneKeeper, FancyZones or Workspaces?">
+<meta property="og:description" content="See how the three compare on Windows 11.">
 <meta property="og:image" content="https://repository-images.githubusercontent.com/1511952800/a1863a15-6f7a-4fc6-9b72-1c2b33089992">
 <meta name="twitter:card" content="summary_large_image">
 <style>
@@ -22,7 +22,7 @@ body{margin:0 auto;padding:1.5rem 1.25rem 4rem;max-width:49rem;color:#c9c5bd;fon
 header{display:flex;justify-content:space-between;gap:1rem}
 h1,h2,h3{color:#f3f1ec;font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;font-weight:600;line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
 h1{font-size:clamp(1.9rem,5.3vw,2.6rem);margin:3rem 0 1.2rem}
-@media(min-width:800px){h1 span{display:block;white-space:nowrap}}
+@media(min-width:800px){h1{font-size:2.45rem;white-space:nowrap}}
 h2{font-size:clamp(1.5rem,4vw,1.95rem);margin:3.5rem 0 .7rem}
 h3{font-size:1.2rem;margin:1.8rem 0 .4rem;letter-spacing:-.01em}
 p,ol{margin:0 0 1rem;text-wrap:pretty}
@@ -48,27 +48,8 @@ footer{margin-top:4rem;padding-top:1.5rem;border-top:1px solid #36343a;font-size
 <body>
 <header><a href="./">ZoneKeeper</a><a href="https://github.com/NSBee/ZoneKeeper">GitHub</a></header>
 <main>
-<h1><span>How to open your apps in the same place</span> <span>when Windows 11 starts</span></h1>
-<p>Windows can start your apps for you, but it has no setting for where each one should open. So you end up moving the same windows around every morning.</p>
-<p>I got tired of that, so I made <b>ZoneKeeper</b>, a free app that gives every app its own place. You set it up once.</p>
-<picture class="shot" style="background-image:url(page/signin-still.avif)"><source media="(prefers-reduced-motion: reduce)" srcset="page/signin-still.avif"><source media="(max-width: 767px), (pointer: coarse)" srcset="page/signin-phone.avif"><img src="page/signin.avif" width="1440" height="810" alt="After signing in, the apps open one after another, each in its own zone."></picture>
-<h2>Set it up once</h2>
-<ol>
-<li><a href="./#install">Install ZoneKeeper</a>. It's one small file and needs no administrator rights.</li>
-<li>Split your screen into zones and pick an app for each one. A short welcome helps you with it.</li>
-<li>Click <b>Save</b>. Your apps move into their zones.</li>
-</ol>
-<p>That's it. From now on, your apps open in their zones when you sign in, one by one, even after a full shutdown. You don't have to add them to the Windows startup list.</p>
-<p><a class="btn" href="./#install">Get ZoneKeeper</a></p>
-
-<h2>Different apps for work and gaming?</h2>
-<p>Save a workspace for each. Every workspace has its own zones and apps, and you switch between them from the menu or with a shortcut. The apps you leave are only minimized, never closed.</p>
-
-<h2>Can't Windows do this itself?</h2>
-<p>Only half of it. In <b>Settings &gt; Apps &gt; Startup</b>, you can choose which apps start when you sign in. But each app decides where its window opens. Some remember their last place, others don't.</p>
-
-<h2>What about FancyZones and PowerToys Workspaces?</h2>
-<p>Both are part of Microsoft's PowerToys, and each does one part of the job. ZoneKeeper brings them together in one small app.</p>
+<h1>ZoneKeeper, FancyZones or Workspaces?</h1>
+<p>FancyZones gives you zones. Workspaces opens your apps. ZoneKeeper does both in one small app, and everything opens in its place when you sign in.</p>
 <div class="scroll"><table>
 <thead><tr><td></td><th scope="col">FancyZones</th><th scope="col">Workspaces</th><th scope="col">ZoneKeeper</th></tr></thead>
 <tbody>
@@ -77,9 +58,19 @@ footer{margin-top:4rem;padding-top:1.5rem;border-top:1px solid #36343a;font-size
 <tr><th scope="row">Opens your apps</th><td>No</td><td>When you launch it</td><td class="us">When you sign in</td></tr>
 </tbody></table></div>
 
-<h2>Good to know</h2>
-<p>ZoneKeeper is free and open source, with no ads and no account. It's made for Windows 11. It can't move apps that run as administrator, because Windows doesn't allow it.</p>
+<h2>ZoneKeeper</h2>
+<p>You draw your zones and pick an app for each one. When you sign in, your apps open one by one, each in its own zone. If you move them around, one shortcut puts them all back.</p>
+<picture class="shot" style="background-image:url(page/signin-still.avif)"><source media="(prefers-reduced-motion: reduce)" srcset="page/signin-still.avif"><source media="(max-width: 767px), (pointer: coarse)" srcset="page/signin-phone.avif"><img src="page/signin.avif" width="1440" height="810" alt="After signing in, the apps open one after another, each in its own zone."></picture>
 <p><a class="btn" href="./#install">Get ZoneKeeper</a></p>
+
+<h2>FancyZones</h2>
+<p>FancyZones is part of Microsoft's PowerToys. You draw zones and snap your windows into them. It can put a new window back into the last zone its app was in, but it doesn't open your apps for you.</p>
+
+<h2>Workspaces</h2>
+<p>Workspaces is part of PowerToys too. It saves a group of apps with their positions and opens them when you launch it, for example from a desktop shortcut. It doesn't have zones.</p>
+
+<h2>And Windows itself?</h2>
+<p>Windows can start your apps when you sign in, but it has no setting for where each one should open. Some apps remember their last place, others don't.</p>
 </main>
 <footer><p>Written by NSB, who made ZoneKeeper. Last updated: December 27, 2026. Something not right here? <a href="https://github.com/NSBee/ZoneKeeper/issues">Tell me on GitHub</a>.</p><p>ZoneKeeper isn't connected to Microsoft or any other company.</p></footer>
 </body>
