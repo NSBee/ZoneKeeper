@@ -28,7 +28,7 @@ namespace ZoneKeeper
 
         public Tray(bool atSignIn, bool updated)
         {
-            string dir = Store.App ? Store.Folder() : Path.GetDirectoryName(exe);
+            bool moved = false; string dir = Store.App ? Store.Folder(out moved) : Path.GetDirectoryName(exe);
             settings = Path.Combine(dir, "settings.json"); logFile = Path.Combine(dir, "zonekeeper.log");
             try { if (File.Exists(logFile) && new FileInfo(logFile).Length > 200000) File.Delete(logFile); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             Log("Started" + (atSignIn ? " at sign-in" : ""));
@@ -56,6 +56,7 @@ namespace ZoneKeeper
             if (problem != null) Tell(problem);
             if (first) Greet();
             else if (config.OpenAppsAtStart && !updated) engine.OpenApps(atSignIn ? 500 : 0);
+            if (Store.App) ThreadPool.QueueUserWorkItem(delegate { try { SignIn.Keep(moved); } catch (Exception e) { if (e is OutOfMemoryException) throw; Log("The start at sign-in could not be checked: " + e.Message); } });
         }
 
         public void OpenAll(int delay) { if (engine.Paused) return; engine.ResetAll(); engine.OpenApps(delay); }
@@ -263,6 +264,9 @@ namespace ZoneKeeper
         }
         static bool Stopped(bool quiet) { if (Setup.Quit(Single)) return true; if (!quiet) MessageBox.Show("Please quit ZoneKeeper from its icon in the system tray first, and then try again.", "ZoneKeeper"); return false; }
 
+        // The user switched the Store copy off in Windows' own list, which knows nothing of the task. When Windows does not answer, it starts.
+        static bool SwitchedOff() { try { return !Store.Starts(); } catch (Exception e) { if (e is OutOfMemoryException) throw; return false; } }
+
         [STAThread]
         static void Main(string[] args)
         {
@@ -270,14 +274,16 @@ namespace ZoneKeeper
             bool mine, updated = args.Contains("--updated"); Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
             try { if (Placed(Application.ExecutablePath, args)) return; }
             catch (Exception e) { if (!(e is IOException || e is UnauthorizedAccessException || e is System.Security.SecurityException)) throw; Environment.ExitCode = 1; if (!args.Contains("--quiet")) MessageBox.Show("That did not work.\n\n" + e.Message, "ZoneKeeper"); return; }
+            bool task = args.Contains("--signin"), atSignIn = task || Store.App && Store.AtSignIn();
+            if (Store.App && task && SwitchedOff()) { SignIn.Keep(false); return; }
             using (var once = new Mutex(true, Single, out mine))
             using (var again = new EventWaitHandle(false, EventResetMode.AutoReset, Single + "-open")) using (var quit = new EventWaitHandle(false, EventResetMode.AutoReset, Single + "-quit"))
             {
                 if (!mine && updated) try { mine = once.WaitOne(20000); } catch (AbandonedMutexException) { mine = true; }   // the version before this one is just ending
-                if (!mine) { Native.AllowSetForegroundWindow(-1); again.Set(); return; }   // already running: ask that copy to show its window, in front
+                if (!mine) { if (!atSignIn) { Native.AllowSetForegroundWindow(-1); again.Set(); } return; }   // already running: ask that copy to show its window, in front, but not when Windows starts it a second time at sign-in
                 Tray tray = null;
                 Application.ThreadException += (s, e) => { if (tray != null) tray.Log("Unexpected error: " + e.Exception); };
-                try { tray = new Tray(Store.App ? Store.AtSignIn() : args.Contains("--signin"), updated); }
+                try { tray = new Tray(atSignIn, updated); }
                 catch (Exception e) { if (!(e is IOException || e is UnauthorizedAccessException)) throw; MessageBox.Show("ZoneKeeper could not start because its settings could not be read.\n\n" + e.Message, "ZoneKeeper"); return; }
                 using (var ui = new Control())
                 {

@@ -14,14 +14,16 @@ namespace ZoneKeeper
     {
         public const string Page = "ms-windows-store://pdp/?productid=9NKXFP3CGZ2L";
         public static readonly bool App = Packaged();
+        // Starts the installed version, whatever its number; the real folder has the number in its name. Windows removes it together with the app.
+        public static readonly string Alias = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Microsoft\WindowsApps\NSBee.ZoneKeeper_atxhas8chnqgc\ZoneKeeper.exe");
         // By name: a program that another Store app starts, such as Windows Terminal, can carry the name of that app.
         static bool Packaged() { int n = 200; var s = new StringBuilder(n); return Native.GetCurrentPackageFullName(ref n, s) == 0 && s.ToString().StartsWith("NSBee.ZoneKeeper_", StringComparison.Ordinal); }
 
         // Windows keeps this folder apart for the Store copy, and deletes it together with the app. Someone who had the copy from GitHub keeps their zones.
-        public static string Folder()
+        public static string Folder(out bool moved)
         {
             string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ZoneKeeper"), own = Path.Combine(dir, "settings.json"), before = Path.Combine(Setup.Home, "settings.json");
-            Directory.CreateDirectory(dir); if (!File.Exists(own) && File.Exists(before)) File.Copy(before, own); return dir;
+            Directory.CreateDirectory(dir); moved = !File.Exists(own) && File.Exists(before); if (moved) File.Copy(before, own); return dir;
         }
 
         // Methods that use Windows' own types stay apart, so that they are only looked for when they are needed.

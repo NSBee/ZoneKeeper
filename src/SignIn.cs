@@ -49,7 +49,20 @@ namespace ZoneKeeper
 
         public static bool Set(bool on, string exe)
         {
-            if (Store.App) return Store.Start(on);
+            if (!Store.App) return SetTask(on, exe);
+            bool done = Store.Start(on); Keep(false); return done;
+        }
+
+        // Windows starts Store apps last, one every 30 seconds. So the Store copy has the task too, for as long as Windows' own switch for it is on.
+        // moved: it has just taken over the settings of the copy from GitHub, and then starts at sign-in if that one did.
+        public static void Keep(bool moved)
+        {
+            if (moved && Points(Task, Setup.Exe)) Store.Start(true);
+            bool on = Store.Starts(); if (on != Points(Task, Store.Alias)) SetTask(on, Store.Alias);
+        }
+
+        static bool SetTask(bool on, string exe)
+        {
             string o;
             if (!on) return Run("/delete /tn \"" + Task + "\" /f", out o) == 0;
             string f = Path.GetTempFileName();
