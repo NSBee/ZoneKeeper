@@ -161,6 +161,40 @@ namespace ZoneKeeper
             return Zones.Content(frame, new RECT(p.X, p.Y, p.X + c.Right, p.Y + c.Bottom), border);
         }
 
+        // Which of Windows' four arrows for resizing the mouse has now: 32642 to 32645, or 0.
+        public static int SizingCursor()
+        {
+            var i = new CURSORINFO { Size = Marshal.SizeOf(typeof(CURSORINFO)) }; if (!Native.GetCursorInfo(ref i)) return 0;
+            for (int id = 32642; id <= 32645; id++) if (Native.LoadCursor(IntPtr.Zero, (IntPtr)id) == i.Cursor) return id;
+            return 0;
+        }
+
+        // The hindmost window of those that always stay in front.
+        public static IntPtr LastOnTop()
+        {
+            IntPtr last = IntPtr.Zero; Native.EnumWindows((h, l) => { if ((Native.GetWindowLong(h, -20) & WS_EX_TOPMOST) != 0 && Native.IsWindowVisible(h)) last = h; return true; }, IntPtr.Zero); return last;
+        }
+
+        // Everything that can be seen, front to back, without what always stays in front.
+        public static List<IntPtr> Shown()
+        {
+            var r = new List<IntPtr>();
+            Native.EnumWindows((h, l) =>
+            {
+                if (!Native.IsWindowVisible(h) || Native.IsIconic(h) || (Native.GetWindowLong(h, -20) & (WS_EX_TOPMOST | 0x20)) != 0) return true;   // 0x20: clicks go through it
+                int cloaked; Native.DwmGetWindowAttribute(h, 14, out cloaked, 4); if (cloaked == 0) r.Add(h); return true;
+            }, IntPtr.Zero);
+            return r;
+        }
+
+        // The smallest solid content the app allows, as far as it says so. 0 when it does not answer.
+        public static POINT Smallest(IntPtr h)
+        {
+            var i = new MINMAXINFO(); IntPtr r; RECT w, c = Content(h); Native.GetWindowRect(h, out w);
+            if (Native.SendMessageTimeout(h, 0x24, IntPtr.Zero, ref i, 2, 100, out r) == IntPtr.Zero) return new POINT();
+            return new POINT { X = Math.Max(0, i.MinTrack.X - w.Width + c.Width), Y = Math.Max(0, i.MinTrack.Y - w.Height + c.Height) };
+        }
+
         public static bool InZone(IntPtr h, RECT zone) { return !Native.IsIconic(h) && !Native.IsZoomed(h) && Content(h).Same(zone); }
 
         // Square or rounded corners, and no see-through border line.

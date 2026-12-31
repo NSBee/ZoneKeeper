@@ -28,7 +28,7 @@ namespace ZoneKeeper
 
         public Tray(bool atSignIn, bool updated)
         {
-            string dir = Path.GetDirectoryName(exe);
+            string dir = Store.App ? Store.Folder() : Path.GetDirectoryName(exe);
             settings = Path.Combine(dir, "settings.json"); logFile = Path.Combine(dir, "zonekeeper.log");
             try { if (File.Exists(logFile) && new FileInfo(logFile).Length > 200000) File.Delete(logFile); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             Log("Started" + (atSignIn ? " at sign-in" : ""));
@@ -124,7 +124,7 @@ namespace ZoneKeeper
             Log("Start at sign-in: " + on); return true;   // the real setting belongs to the installed copy
 #else
             if (SignIn.Set(on, exe)) return true;
-            Tell("Windows did not accept the change to starting at sign-in."); return false;
+            Tell(Store.App ? "Windows did not allow it. Switch ZoneKeeper on in Windows Settings > Apps > Startup." : "Windows did not accept the change to starting at sign-in."); return false;
 #endif
         }
 
@@ -185,7 +185,7 @@ namespace ZoneKeeper
             var f = form = new SettingsForm(config, on, engine.ZonesAround);
             f.Use = () =>
             {
-                bool move = zones || f.Result.Gap != config.Gap;
+                bool move = zones || f.Result.Gap != config.Gap || config.DynamicZones && !f.Result.DynamicZones;
                 if (!Use(f.Result, f.Switched)) return null;
                 if (move && !f.Switched) engine.ResetAll();
                 if (f.SignIn != on) { if (StartAtSignIn(f.SignIn)) on = f.SignIn; else f.SignIn = on; }
@@ -221,6 +221,7 @@ namespace ZoneKeeper
         // Everything that is not simply starting: putting ZoneKeeper in its place, and taking it away. True when that is all there was to do.
         static bool Placed(string exe, string[] args)
         {
+            if (Store.App) return false;
 #if TEST
             string root = Environment.GetEnvironmentVariable("ZK_ROOT"); if (root == null) return false;   // tests have their own places for everything
             Setup.Home = root + "\\Home"; Setup.Menu = root + "\\Menu"; Setup.Entry = "Software\\ZoneKeeperTest"; string api = Environment.GetEnvironmentVariable("ZK_API"); if (api != null) Updates.Latest = api;
@@ -276,7 +277,7 @@ namespace ZoneKeeper
                 if (!mine) { Native.AllowSetForegroundWindow(-1); again.Set(); return; }   // already running: ask that copy to show its window, in front
                 Tray tray = null;
                 Application.ThreadException += (s, e) => { if (tray != null) tray.Log("Unexpected error: " + e.Exception); };
-                try { tray = new Tray(args.Contains("--signin"), updated); }
+                try { tray = new Tray(Store.App ? Store.AtSignIn() : args.Contains("--signin"), updated); }
                 catch (Exception e) { if (!(e is IOException || e is UnauthorizedAccessException)) throw; MessageBox.Show("ZoneKeeper could not start because its settings could not be read.\n\n" + e.Message, "ZoneKeeper"); return; }
                 using (var ui = new Control())
                 {

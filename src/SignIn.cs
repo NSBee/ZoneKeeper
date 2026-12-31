@@ -31,7 +31,7 @@ namespace ZoneKeeper
         // Only counts as on when it points at this copy of the program.
         public static bool IsOn(string exe)
         {
-            return Points(Task, exe);
+            return Store.App ? Store.Starts() : Points(Task, exe);
         }
 
         // Asks Windows directly: the text schtasks prints loses accented letters.
@@ -49,6 +49,7 @@ namespace ZoneKeeper
 
         public static bool Set(bool on, string exe)
         {
+            if (Store.App) return Store.Start(on);
             string o;
             if (!on) return Run("/delete /tn \"" + Task + "\" /f", out o) == 0;
             string f = Path.GetTempFileName();

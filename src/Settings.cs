@@ -15,7 +15,7 @@ namespace ZoneKeeper
         readonly KeyBtn hotkey = Keys("Shortcut that snaps apps to zones", false), openKey = Keys("Shortcut that opens missing apps", true), presetKey = Keys("Shortcut that switches to this workspace", true);
         readonly Field gap = Entry("Gap between windows in pixels"), presetName = Entry("Workspace name");
         readonly Switch open = Toggle("Open my apps when ZoneKeeper starts"), signIn = Toggle("Start ZoneKeeper when I sign in"), drag = Toggle("Snap windows using Shift+drag"),
-            arrows = Toggle("Move windows using Win+Left/Right"), putBack = Toggle("Put windows back after a monitor change"), effect = Toggle("Show an effect"), tidy = Toggle("Minimize the previous workspace's apps");
+            arrows = Toggle("Move windows using Win+Left/Right"), putBack = Toggle("Put windows back after a monitor change"), effect = Toggle("Show an effect"), dynamic = Toggle("Dynamic zones"), tidy = Toggle("Minimize the previous workspace's apps");
         readonly ThemeSwitch theme = new ThemeSwitch();
         readonly Swatch color = new Swatch { Size = new Size(U(52), U(34)), AccessibleName = "Highlight color" };
         readonly Slider opacity = Percent("Highlight opacity", 0), reach = Percent("Snap effect reach", 10), bright = Percent("Snap effect brightness", 10);
@@ -49,12 +49,12 @@ namespace ZoneKeeper
         class Side : Panel { protected override void OnLayout(LayoutEventArgs e) { base.OnLayout(e); int x = 0; foreach (Control c in Controls) { c.Location = new Point(x, (Height - c.Height) / 2); x += c.Width + U(8); } } }
         static Label Heading(string text) { return new Heading { Text = text, Height = U(28), Font = Theme.Letter(11.5, true) }; }
 
-        public SettingsForm(Config c, bool startsAtSignIn, Func<IntPtr, List<RECT>> zonesAround) : base("ZoneKeeper", 800, 740, true)
+        public SettingsForm(Config c, bool startsAtSignIn, Func<IntPtr, List<RECT>> zonesAround) : base("ZoneKeeper", 800, 802, true)
         {
             this.zonesAround = zonesAround; work = c.Clone(); startedWith = work.Current;
             SuspendLayout();
             hotkey.Shortcut = c.Hotkey; openKey.Shortcut = c.OpenHotkey; gap.Width = U(62); gap.Box.Text = c.Gap.ToString(); gap.Box.TextAlign = HorizontalAlignment.Center; gap.Box.MaxLength = 3;
-            open.Checked = c.OpenAppsAtStart; signIn.Checked = startsAtSignIn; drag.Checked = c.ShiftDrag; arrows.Checked = c.WinArrows; putBack.Checked = c.PutBack; effect.Checked = c.SnapEffect; tidy.Checked = c.TidySwitch; theme.Checked = Theme.Dark;
+            open.Checked = c.OpenAppsAtStart; signIn.Checked = startsAtSignIn; drag.Checked = c.ShiftDrag; arrows.Checked = c.WinArrows; putBack.Checked = c.PutBack; dynamic.Checked = c.DynamicZones; effect.Checked = c.SnapEffect; tidy.Checked = c.TidySwitch; theme.Checked = Theme.Dark;
             color.Color = Overlay.ColorOf(c); opacity.Value = c.HighlightOpacity; reach.Value = c.SnapReach; bright.Value = c.SnapBrightness;
             dragStyle.Items.AddRange(Overlay.Titles); dragStyle.SelectedIndex = Array.IndexOf(Overlay.Styles, c.DragStyle);
             corners.Items.AddRange(new[] { "Square", "Rounded" }); corners.SelectedIndex = c.RoundCorners ? 1 : 0;
@@ -95,6 +95,7 @@ namespace ZoneKeeper
             moving.Add(drag.AccessibleName, "Hold Shift while dragging (switch off PowerToys FancyZones first)", drag);
             moving.Add(arrows.AccessibleName, "Moves the active window to the next zone, instead of half the screen", arrows);
             moving.Add(putBack.AccessibleName, "Also after a graphics driver update, if they were in their zones", putBack);
+            windows.Add(dynamic.AccessibleName, "Resize a window and its neighbors resize with it, until you snap apps to zones again", dynamic);
             windows.Add("Gap between windows", "Empty space between the windows in your zones, in pixels", Beside(less, gap, more));
             if (Config.CanRound) windows.Add("Window corners", "The shape of the corners of windows in your zones", corners);
             prefs.Add(Heading("Starting up")); prefs.Add(starting); prefs.Add(Heading("Moving windows")); prefs.Add(moving); prefs.Add(Heading("Windows in zones")); prefs.Add(windows);
@@ -131,7 +132,7 @@ namespace ZoneKeeper
             effect.CheckedChanged += delegate { EffectRows(); if (effect.Checked) ShowSnap(); };
             previewEnd.Tick += delegate { previewEnd.Stop(); overlay.HideZone(); };
             savedEnd.Tick += delegate { savedEnd.Stop(); save.Text = "Save"; TopMost = false; };
-            foreach (var s in new[] { open, signIn, drag, arrows, putBack, effect, tidy, theme }) s.CheckedChanged += delegate { Touched(); };
+            foreach (var s in new[] { open, signIn, drag, arrows, putBack, dynamic, effect, tidy, theme }) s.CheckedChanged += delegate { Touched(); };
             foreach (var s in new[] { opacity, reach, bright }) s.Changed += Touched;
             foreach (var p in new[] { preset, dragStyle, snapStyle, corners }) p.Picked += Touched;
             foreach (var f in new[] { gap, presetName }) f.Box.TextChanged += delegate { Touched(); };
@@ -204,7 +205,7 @@ namespace ZoneKeeper
         }
 
         // Everything as it is set in this window now.
-        void Read() { work.Hotkey = hotkey.Shortcut; work.OpenHotkey = openKey.Shortcut; work.Gap = Gap(); work.OpenAppsAtStart = open.Checked; work.ShiftDrag = drag.Checked; work.WinArrows = arrows.Checked; work.PutBack = putBack.Checked; work.TidySwitch = tidy.Checked; ReadEffects(); }
+        void Read() { work.Hotkey = hotkey.Shortcut; work.OpenHotkey = openKey.Shortcut; work.Gap = Gap(); work.OpenAppsAtStart = open.Checked; work.ShiftDrag = drag.Checked; work.WinArrows = arrows.Checked; work.PutBack = putBack.Checked; work.DynamicZones = dynamic.Checked; work.TidySwitch = tidy.Checked; ReadEffects(); }
         string Print() { Read(); return new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(work) + signIn.Checked; }
         void Touched()
         {

@@ -49,6 +49,12 @@ namespace ZoneKeeper
     public struct KBDLLHOOKSTRUCT { public uint vkCode, scanCode, flags, time; public IntPtr dwExtraInfo; }
 
     [StructLayout(LayoutKind.Sequential)]
+    public struct MINMAXINFO { public POINT Reserved, MaxSize, MaxPosition, MinTrack, MaxTrack; }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct CURSORINFO { public int Size, Flags; public IntPtr Cursor; public POINT At; }
+
+    [StructLayout(LayoutKind.Sequential)]
     public struct APPBARDATA { public int Size; public IntPtr Window; public uint Message, Edge; public RECT At; public IntPtr State; }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -77,10 +83,15 @@ namespace ZoneKeeper
         [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
         [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref POINT p);
         [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p);
+        [DllImport("user32.dll")] public static extern bool ClipCursor(ref RECT r);
+        [DllImport("user32.dll")] public static extern bool ClipCursor(IntPtr none);
+        [DllImport("user32.dll")] public static extern bool GetClipCursor(out RECT r);
+        [DllImport("user32.dll")] public static extern IntPtr SendMessageTimeout(IntPtr h, int msg, IntPtr w, ref MINMAXINFO l, uint flags, uint ms, out IntPtr result);
         [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
         [DllImport("user32.dll")] public static extern int GetMessageTime();
         [DllImport("user32.dll")] public static extern IntPtr GetShellWindow();
         [DllImport("kernel32.dll")] public static extern bool SetDefaultDllDirectories(uint flags);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] public static extern int GetCurrentPackageFullName(ref int n, StringBuilder s);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string kind, string title);
         [DllImport("shell32.dll")] public static extern IntPtr SHAppBarMessage(uint what, ref APPBARDATA bar);
         [DllImport("shell32.dll")] public static extern int Shell_NotifyIconGetRect(ref NOTIFYICONIDENTIFIER icon, out RECT at);
@@ -123,6 +134,8 @@ namespace ZoneKeeper
         [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)] public static extern int SetWindowTheme(IntPtr h, string app, string ids);
         [DllImport("user32.dll")] public static extern bool RedrawWindow(IntPtr h, IntPtr rect, IntPtr region, uint flags);
         [DllImport("dwmapi.dll")] public static extern int DwmFlush();
+        [DllImport("user32.dll")] public static extern bool GetCursorInfo(ref CURSORINFO i);
+        [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
         [DllImport("user32.dll")] public static extern bool SystemParametersInfo(uint action, uint n, ref int v, uint save);
         [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int n);
     }

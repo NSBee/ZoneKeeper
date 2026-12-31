@@ -167,7 +167,7 @@ namespace ZoneKeeper
         void Corner()
         {
             band = (int)((style == "glow" ? 90 : 60) * S);
-            double fill = opacity / 100.0, inset = 7 * S, bend = round ? 9 * S : 0;
+            double fill = opacity / 100.0, inset = 7 * S, bend = round ? 9 * S : 0, alone = Math.Max(0, 1 - fill / .3);   // alone: with little or no fill, the line has to be seen by itself
             corner = new int[band][];
             for (int j = 0; j < band; j++)
             {
@@ -180,10 +180,10 @@ namespace ZoneKeeper
                     {
                         double ex = inset + bend - px, ey = inset + bend - py;
                         double outside = ex > 0 && ey > 0 ? (bend > 0 ? Math.Sqrt(ex * ex + ey * ey) : Math.Max(ex, ey)) - bend : Math.Max(ex, ey) - bend;   // distance to the rounded edge
-                        double inside = Math.Max(0, Math.Min(1, .5 - outside)), wide = style == "marks" ? 2.2 * S : S;
+                        double inside = Math.Max(0, Math.Min(1, .5 - outside)), wide = style == "marks" ? 2.2 * S : S * (1 + .45 * alone);
                         double line = Math.Max(0, Math.Min(1, wide / 2 + .5 - Math.Abs(outside + wide / 2)));
                         if (style == "marks") a = Math.Max(inside * fill * .4, line * .9 * (1 - Step(26 * S, 34 * S, Math.Max(px, py) - inset)));
-                        else a = inside * fill + line * .5 * (1 - fill);
+                        else a = inside * fill + line * (.5 + .4 * alone) * (1 - fill);
                     }
                     corner[j][i] = Pixel(a, color);
                 }

@@ -9,11 +9,11 @@ using System.Windows.Forms;
 namespace ZoneKeeper
 {
     // Watches the assigned apps, opens missing ones, and puts windows in their zones. Runs on one UI thread.
-    public class Engine : IDisposable
+    public partial class Engine : IDisposable
     {
         class Slot { public AppRule App; public string MonitorId; public int Zone; public IntPtr Window; public HashSet<IntPtr> Known = new HashSet<IntPtr>(); public bool WaitRestore; }
         class Place { public string MonitorId; public int Zone; public DateTime? Left; public bool WhenShown; }   // Left: since when it is no longer there
-        class Job { public RECT Zone; public DateTime Until, NextTry; public int Tries; public bool Arrived, ByUser; }
+        class Job { public RECT Zone; public DateTime Until, NextTry; public int Tries; public bool Arrived, ByUser; public Grip Resized; }
 
         const int QuickMs = 25, FastMs = 200, SlowMs = 2000, MaxTries = 8;
         static readonly TimeSpan SettleFor = TimeSpan.FromSeconds(4), LaunchWait = TimeSpan.FromSeconds(25), Calm = TimeSpan.FromSeconds(1.5), GoneFor = TimeSpan.FromSeconds(3);
@@ -68,7 +68,7 @@ namespace ZoneKeeper
         public void Apply(Config c)
         {
             var old = slots; var waiting = toOpen.ToList(); var now = opening;
-            Config = c;
+            Config = c; KeepLive();
             slots = new List<Slot>(); var known = new HashSet<IntPtr>(places.Keys); places.Clear();
             foreach (var m in c.Monitors)
                 for (int i = 0; i < m.Apps.Count; i++)
@@ -90,7 +90,7 @@ namespace ZoneKeeper
         public void Switch(Config c)
         {
             var before = slots.Select(s => s.Window).ToList(); var started = opening != null && opening.Window == IntPtr.Zero ? opening : null;
-            Apply(c); late = !c.TidySwitch || started == null || slots.Any(s => Same(s, started)) ? null : started; if (Paused) return;
+            Apply(c); live.Clear(); late = !c.TidySwitch || started == null || slots.Any(s => Same(s, started)) ? null : started; if (Paused) return;
             ResetAll();
             ToFront();
             if (c.TidySwitch) foreach (var h in before) if (h != IntPtr.Zero && !slots.Any(s => s.Window == h) && !Wnd.IsFullScreen(h)) { jobs.Remove(h); Native.ShowWindowAsync(h, 7); }
@@ -114,7 +114,7 @@ namespace ZoneKeeper
         List<RECT> ZonesOn(MonitorInfo m, List<string> present)
         {
             var layout = Config.Monitors.FirstOrDefault(l => Zones.MatchMonitor(l.Id, present) == m.Id);
-            var zones = layout == null ? new List<RECT>() : Zones.Compute(m.Work, layout, Config.Gap);
+            var zones = layout == null ? new List<RECT>() : Zones.Compute(m.Work, Shown(layout), Config.Gap);
             return zones.Count == 1 && zones[0].Same(m.Full) ? new List<RECT> { Wnd.BesideHiddenBar(m.Full) } : zones;
         }
 
@@ -195,7 +195,7 @@ namespace ZoneKeeper
         {
             if (Paused) return;
             Log("Reset requested");
-            Scan();
+            Scan(); Redraw();
             foreach (var s in slots)
             {
                 if (s.Window == IntPtr.Zero || Wnd.IsFullScreen(s.Window)) continue;
@@ -256,6 +256,7 @@ namespace ZoneKeeper
 
         void Tick()
         {
+            if (stage != null) return;   // everything waits until the zones are resized
             try
             {
                 dressed.RemoveWhere(h => !Native.IsWindow(h));
@@ -314,6 +315,7 @@ namespace ZoneKeeper
                 if (!Native.IsWindow(h)) { jobs.Remove(h); continue; }
                 bool changedByUser = j.Arrived && (Native.IsIconic(h) || Native.IsZoomed(h) || Wnd.IsFullScreen(h));
                 if (changedByUser || DateTime.UtcNow > j.Until) { jobs.Remove(h); continue; }
+                if (!j.Arrived && j.Tries >= 5 && j.Resized != null && Learn(h, j.Resized)) continue;
                 if (!j.Arrived && j.Tries >= MaxTries) { Log("Window would not take its zone " + j.Zone + ", stopped at " + Wnd.Content(h)); jobs.Remove(h); continue; }
                 if (DateTime.UtcNow < j.NextTry && !Wnd.InZone(h, j.Zone)) continue;   // events can call this many times a second; give the app time to react
                 j.NextTry = DateTime.UtcNow.AddMilliseconds(FastMs - 20);
@@ -379,7 +381,7 @@ namespace ZoneKeeper
 
         public void Dispose()
         {
-            timer.Dispose(); polish.Dispose();
+            timer.Dispose(); polish.Dispose(); if (stage != null) stage.Dispose();
             foreach (var h in hooks) Native.UnhookWinEvent(h);
             foreach (var h in dressed.ToList()) if (Native.IsWindow(h)) Wnd.Dress(h, false, false);
         }

@@ -115,6 +115,19 @@ namespace ZoneKeeper
             double low = Edge(split - 1) + Parts[split].Need(Rows, smallest), high = Edge(split + 1) - Parts[split + 1].Need(Rows, smallest);
             if (low <= high) Splits[split] = Math.Max(low, Math.Min(high, to));
         }
+
+        public Area Copy() { return new Area { Rows = Rows, Splits = Splits.ToList(), Parts = Parts.Select(p => p.Copy()).ToList() }; }
+        public string Shape() { return Splits.Count == 0 ? "." : (Rows ? "[" : "(") + string.Join(" ", Splits.Select(s => s.ToString("R"))) + string.Concat(Parts.Select(p => p.Shape())) + ")"; }
+
+        // This area gets another place and size, in pixels, and the lines in it stay where they are on the screen.
+        public void Fit(bool rows, int from, int size, int newFrom, int newSize)
+        {
+            if (Rows != rows) { foreach (var p in Parts) p.Fit(rows, from, size, newFrom, newSize); return; }
+            Func<int, int> old = i => i < 0 ? from : i >= Splits.Count ? from + size : from + (int)Math.Round(size * Splits[i]);
+            Func<int, int> now = i => i < 0 ? newFrom : i >= Splits.Count ? newFrom + newSize : old(i);
+            for (int i = 0; i < Parts.Count; i++) Parts[i].Fit(rows, old(i - 1), old(i) - old(i - 1), now(i - 1), now(i) - now(i - 1));
+            Splits = Enumerable.Range(0, Splits.Count).Select(i => (old(i) - newFrom) / (double)newSize).ToList();
+        }
     }
 
     public class MonitorLayout : Area
@@ -138,21 +151,22 @@ namespace ZoneKeeper
 
     public class Config
     {
-        public const string Version = "0.9.2";
+        public const string Version = "1.1";
         const string FirstHotkey = "Alt+K";   // short, and hardly used by other programs. Not Ctrl+Alt with a letter: that is AltGr, which types something on many keyboards
         public string Hotkey = FirstHotkey;     // snaps the open apps to their zones
         public string OpenHotkey = "";          // optional: also opens the missing ones
         public int Gap = 0;
         public bool OpenAppsAtStart = true;
         public bool ShiftDrag = true;
-        public bool WinArrows = false;
+        public bool WinArrows = false;          // off, because Windows has its own use for these keys
         public bool PutBack = true;             // after a monitor or graphics driver change
+        public bool DynamicZones = true;        // resizing a window in a zone resizes its neighbours, see Dynamic.cs
         public string HighlightColor = "";      // "#RRGGBB", or empty to follow the Windows accent color
-        public int HighlightOpacity = 10;       // percent, in steps of 10
+        public int HighlightOpacity = 0;        // percent, in steps of 10
         public string DragStyle = "soft";       // see Overlay.Styles
         public bool SnapEffect = true;
         public string SnapStyle = "edge";       // see SnapLight.Styles
-        public int SnapReach = 40, SnapBrightness = 60;   // percent, in steps of 10
+        public int SnapReach = 30, SnapBrightness = 30;   // percent, in steps of 10
         public bool TidySwitch = true;          // switching presets minimises the apps of the previous one
         public bool RoundCorners = false;       // of windows in a zone
         public string Theme = "dark";           // or "light"; not taken from Windows
@@ -305,6 +319,42 @@ namespace ZoneKeeper
         }
 
         public static List<Divider> Dividers(RECT work, Area a) { var lines = new List<Divider>(); Walk(work, a, new List<RECT>(), lines); return lines; }
+
+        // The line along one edge of a zone; null where the zone ends at the edge of the monitor. end: the right or lower edge
+        public static Divider LineAt(RECT work, Area a, int zone, bool rows, bool end)
+        {
+            RECT c = Compute(work, a, 0)[zone]; int at = rows ? (end ? c.Bottom : c.Top) : (end ? c.Right : c.Left);
+            return Dividers(work, a).FirstOrDefault(d => d.Area.Rows == rows && d.At == at && Inside(c, d.In));
+        }
+        static bool Inside(RECT r, RECT o) { return r.Left >= o.Left && r.Top >= o.Top && r.Right <= o.Right && r.Bottom <= o.Bottom; }
+
+        // How far a line can go before a zone next to it is smaller than it needs to be. need: by zone number, in pixels
+        public static void Range(RECT work, Area a, Divider d, Func<int, int> need, out int low, out int high)
+        {
+            var cells = Compute(work, a, 0); bool rows = d.Area.Rows; low = int.MinValue; high = int.MaxValue;
+            for (int i = 0; i < cells.Count; i++)
+            {
+                RECT c = cells[i]; if (!Inside(c, d.In)) continue;
+                if ((rows ? c.Bottom : c.Right) == d.At) low = Math.Max(low, (rows ? c.Top : c.Left) + need(i));
+                if ((rows ? c.Top : c.Left) == d.At) high = Math.Min(high, (rows ? c.Bottom : c.Right) - need(i));
+            }
+        }
+
+        // The zones that touch a line.
+        public static List<int> Beside(RECT work, Area a, Divider d)
+        {
+            var cells = Compute(work, a, 0); bool rows = d.Area.Rows;
+            return Enumerable.Range(0, cells.Count).Where(i => Inside(cells[i], d.In) && ((rows ? cells[i].Bottom : cells[i].Right) == d.At || (rows ? cells[i].Top : cells[i].Left) == d.At)).ToList();
+        }
+
+        // Moves one line. Only the zones that touch it change.
+        public static void MoveLine(Divider d, int to)
+        {
+            Area a = d.Area; bool rows = a.Rows; int start = rows ? d.In.Top : d.In.Left, size = rows ? d.In.Height : d.In.Width;
+            Func<int, int> edge = i => start + (int)Math.Round(size * a.Edge(i)); int from = edge(d.Index - 1), at = edge(d.Index), end = edge(d.Index + 1);
+            a.Parts[d.Index].Fit(rows, from, at - from, from, to - from); a.Parts[d.Index + 1].Fit(rows, at, end - at, to, end - to);
+            a.Splits[d.Index] = (to - start) / (double)size;
+        }
 
         public static List<RECT> Compute(RECT work, Area a, int gap)
         {

@@ -13,15 +13,17 @@ namespace ZoneKeeper
         const int VK_LEFT = 0x25, VK_RIGHT = 0x27, DragMs = 15;
         readonly Engine engine;
         readonly Native.HookProc onKey;
-        readonly Native.WinEventProc onDrag;
+        readonly Native.WinEventProc onDrag, onMove;
         readonly IntPtr dragHook;
         readonly Timer timer = new Timer { Interval = DragMs };
         readonly Overlay overlay = new Overlay();
         readonly SnapLight light = new SnapLight();
         readonly Control ui = new Control();
-        IntPtr keyHook, dragged;
+        IntPtr keyHook, dragged, moveHook;
         RECT dragStart;
-        bool resizing;
+        bool drops, follows;   // drops: Shift can snap it to a zone; follows: it is in a zone, so its neighbours may have to follow
+        POINT grab; RECT held;   // the mouse and the window when the drag began
+        RECT? fence; RECT fenced;   // where the mouse is kept, so that it stops where the neighbours stop, and what Windows made of that
         RECT? dropZone;
         uint swallowed;
         int registered;
@@ -33,7 +35,7 @@ namespace ZoneKeeper
             engine = e;
             CreateHandle(new CreateParams());
             ui.CreateControl(); var force = ui.Handle;
-            onKey = OnKey; onDrag = OnDrag;
+            onKey = OnKey; onDrag = OnDrag; onMove = OnMove;
             engine.Snapped = zone => light.Play(zone, engine.Config, (IntPtr)(-1));
             dragHook = Native.SetWinEventHook(0x000A, 0x000B, IntPtr.Zero, onDrag, 0, 0, 2);
             timer.Tick += delegate { DragTick(); };
@@ -121,15 +123,42 @@ namespace ZoneKeeper
 
         void Begin(IntPtr h)
         {
+            if (dragged != IntPtr.Zero) Stop();
             engine.Release(h);
             if (engine.Paused || !Wnd.CanSnap(h)) return;
             dragged = h;
             Native.GetWindowRect(h, out dragStart);
-            RECT c = Wnd.Content(h); POINT p; Native.GetCursorPos(out p);
-            resizing = !Native.IsZoomed(h) && (p.X < c.Left + 8 || p.X >= c.Right - 8 || p.Y >= c.Bottom - 8 || p.Y < c.Top + 3);
+            RECT c = held = Wnd.Content(h); POINT p; Native.GetCursorPos(out p); grab = p;
+            bool resizing = !Native.IsZoomed(h) && (p.X < c.Left + 8 || p.X >= c.Right - 8 || p.Y >= c.Bottom - 8 || p.Y < c.Top + 3);
             // With FancyZones on, both would show zones and move the window. FancyZones keeps the job until it is turned off.
-            if (engine.Config.ShiftDrag && !resizing && !FancyZonesActive()) timer.Start();
+            drops = engine.Config.ShiftDrag && !resizing && !FancyZonesActive(); follows = engine.HoldZone(h);
+            if (engine.Staged) { follows = false; dragged = IntPtr.Zero; return; }
+            if (follows) { uint pid, thread = Native.GetWindowThreadProcessId(h, out pid); moveHook = Native.SetWinEventHook(0x800B, 0x800B, IntPtr.Zero, onMove, pid, thread, 2); }
+            if (drops || follows) timer.Start();
         }
+
+        // Sooner than the timer, so that the neighbours keep up.
+        void OnMove(IntPtr hook, uint ev, IntPtr h, int obj, int child, uint thread, uint time)
+        {
+            try { if (obj == 0 && follows && h == dragged) Follow(); }
+            catch (Exception e) { engine.Log("Resize error: " + e.Message); Stop(); }
+        }
+
+        bool Follow()
+        {
+            RECT to; if (!follows || !engine.Follow(out to)) return false;
+            if (!Down(1) && !Down(2)) { Unfence(); return true; }   // resized with the keyboard, or just let go
+            POINT p; Native.GetCursorPos(out p); RECT now = Wnd.Content(dragged), f = new RECT(-32000, -32000, 32000, 32000);
+            // The mouse is as far from the edge as it was at the start.
+            if (now.Left != held.Left && to.Left > int.MinValue) { f.Left = to.Left + grab.X - held.Left; f.Right = to.Right + grab.X - held.Left + 1; }
+            else if (now.Right != held.Right && to.Left > int.MinValue) { f.Left = to.Left + grab.X - held.Right; f.Right = to.Right + grab.X - held.Right + 1; }
+            if (now.Top != held.Top && to.Top > int.MinValue) { f.Top = to.Top + grab.Y - held.Top; f.Bottom = to.Bottom + grab.Y - held.Top + 1; }
+            else if (now.Bottom != held.Bottom && to.Top > int.MinValue) { f.Top = to.Top + grab.Y - held.Bottom; f.Bottom = to.Bottom + grab.Y - held.Bottom + 1; }
+            RECT clip; Native.GetClipCursor(out clip); if (fence == null || !f.Same(fence.Value) || !clip.Same(fenced)) { fence = f; Native.ClipCursor(ref f); Native.GetClipCursor(out fenced); }
+            return true;
+        }
+
+        void Unfence() { if (fence != null) { fence = null; Native.ClipCursor(IntPtr.Zero); } }
 
         RECT? ZoneAtCursor()
         {
@@ -146,6 +175,7 @@ namespace ZoneKeeper
             try
             {
                 if (!Native.IsWindow(dragged)) { Stop(); return; }
+                if (Follow() || !drops) return;
                 // The end-of-drag event can arrive after Shift is let go, so what counts is the state at mouse-up.
                 if (!Down(1) && !Down(2)) return;
                 dropZone = Down(0x10) ? ZoneAtCursor() : null;
@@ -154,12 +184,19 @@ namespace ZoneKeeper
             catch (Exception e) { engine.Log("Drag error: " + e.Message); Stop(); }
         }
 
-        void Stop() { timer.Stop(); overlay.HideZone(); dragged = IntPtr.Zero; dropZone = null; }
+        // True when the zones were resized.
+        bool Stop()
+        {
+            timer.Stop(); overlay.HideZone(); dragged = IntPtr.Zero; dropZone = null; Unfence();
+            if (moveHook != IntPtr.Zero) { Native.UnhookWinEvent(moveHook); moveHook = IntPtr.Zero; }
+            bool was = follows; follows = false;
+            try { return was && engine.LetGo(); } catch (Exception e) { engine.Log("Resize error: " + e.Message); return false; }
+        }
 
         void End()
         {
             IntPtr h = dragged; RECT? drop = dropZone;
-            Stop();
+            if (Stop()) return;
             RECT now; Native.GetWindowRect(h, out now);
             if (now.Same(dragStart)) return;   // cancelled with Esc, or not moved
             if (drop != null) engine.SnapNow(h, drop.Value);
@@ -168,6 +205,7 @@ namespace ZoneKeeper
 
         public void Dispose()
         {
+            Stop();
             if (keyHook != IntPtr.Zero) Native.UnhookWindowsHookEx(keyHook);
             Native.UnhookWinEvent(dragHook);
             ReleaseHotkeys();

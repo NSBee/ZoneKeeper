@@ -110,7 +110,7 @@ namespace ZoneKeeper
         public UpdateBar()
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true); Font = Theme.Letter(9.75); go.Font = Theme.Letter(9.75, true);
-            Controls.AddRange(new Control[] { version, go, more }); version.Click += delegate { Check(); }; go.Click += delegate { onGo(); }; more.Click += delegate { onMore(); }; back.Tick += delegate { Idle(); };
+            Controls.AddRange(new Control[] { version, go, more }); version.Click += delegate { if (Store.App) Process.Start(Store.Page); else Check(); }; go.Click += delegate { onGo(); }; more.Click += delegate { onMore(); }; back.Tick += delegate { Idle(); };
         }
         protected override void Dispose(bool disposing) { run++; if (disposing) { back.Dispose(); bold.Dispose(); } base.Dispose(disposing); }
 
