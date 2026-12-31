@@ -47,8 +47,7 @@ h1 span{display:block}
 .go .btn{min-width:11.75rem;text-align:center}
 .btn{display:inline-block;padding:.8rem 1.5rem;border-radius:10px;border:1px solid #6a5c33;background:#1b1916;color:var(--text);font-family:inherit;font-size:1.0625rem;font-weight:600;line-height:1.3;text-decoration:none;cursor:pointer;transition:background .2s,border-color .2s}
 .btn:hover{border-color:var(--gold);background:#29241a}
-.btn.main{background:var(--gold);border-color:var(--gold);color:#1b1608}
-.btn.main:hover{background:#ffdc5e;border-color:#ffdc5e}
+.badge{display:block;flex:none}.badge img{display:block;width:220px;height:auto}.go .btn{display:grid;place-items:center;min-height:60px}
 
 .shot{display:block;border-radius:var(--r);overflow:hidden;border:1px solid var(--edge);background:var(--pane) center/cover;aspect-ratio:16/9;box-shadow:0 24px 60px -20px rgb(0 0 0/.7)}
 .shot img{display:block;width:100%;height:100%}
@@ -68,6 +67,8 @@ kbd{font-family:inherit;font-size:.9em;font-weight:600;color:var(--text);backgro
 #install{margin-top:clamp(4.5rem,9vw,8rem);scroll-margin-top:2rem}
 .ways{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(0,1fr);gap:clamp(2rem,4vw,3.5rem);margin-top:2rem}
 h3{font-size:1.3rem;letter-spacing:-.01em}
+.store{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.25rem 2rem;margin-top:2rem;padding:clamp(1.25rem,3vw,2rem);border-radius:var(--r);background:#2a2113;border:1px solid #5d4a1f}
+.store p{margin-top:.6rem;color:#dcd3bf}
 .ways p{margin-top:.6rem;color:var(--soft)}
 .cmd{display:flex;gap:.75rem;align-items:center;margin-block:1.1rem;padding:.6rem .6rem .6rem 1.1rem;border-radius:10px;background:#0e0d10;border:1px solid var(--edge)}
 .cmd code{flex:1;min-width:0;overflow-wrap:anywhere;font:.84rem/1.5 "Cascadia Mono",Consolas,monospace;color:#f5dc8c}
@@ -103,7 +104,7 @@ footer p+p{margin-top:.5rem;font-size:.9375rem}
 <section class="hero wrap">
 <h1><span>Set your zones once.</span> <span>Your apps stay put.</span></h1>
 <p>ZoneKeeper is a free window manager for Windows 11, and a better alternative to FancyZones and Workspaces from PowerToys.</p>
-<div class="go"><a class="btn main" href="#install">Get ZoneKeeper</a><a class="btn" href="https://github.com/NSBee/ZoneKeeper">See it on GitHub</a></div>
+<div class="go"><a class="badge" href="https://apps.microsoft.com/detail/9NKXFP3CGZ2L?referrer=appbadge&amp;cid=website&amp;mode=full" target="_blank" rel="noopener noreferrer"><img src="https://get.microsoft.com/images/en-us%20light.svg" width="220" height="60" alt="Download from the Microsoft Store"></a><a class="btn" href="https://github.com/NSBee/ZoneKeeper">See it on GitHub</a></div>
 </section>
 <div class="wrap"><picture class="shot" style="background-image:url(page/opening-still.avif)"><source media="(prefers-reduced-motion: reduce)" srcset="page/opening-still.avif"><source media="(max-width: 767px), (pointer: coarse)" srcset="page/opening-phone.avif"><img src="page/opening.avif" width="1440" height="810" fetchpriority="high" alt="Windows all over the place? Golden lines divide the screen into four zones, each window glides into its own zone, and the zones become the ZoneKeeper icon."></picture></div>
 </div>
@@ -128,6 +129,7 @@ footer p+p{margin-top:.5rem;font-size:.9375rem}
 <section class="fz wrap"><h2>Coming from FancyZones?</h2><div><p>FancyZones gives you zones to snap windows into. Workspaces opens a set of apps where you saved them. ZoneKeeper brings both together: the zone knows its app.</p><p>So your apps open in their zones when you sign in, and one shortcut puts them all back. It's one file under 350 KB and needs no administrator rights.</p></div></section>
 
 <section id="install" class="wrap"><h2>Install</h2>
+<div class="store"><div><h3>From the Microsoft Store</h3><p>The easiest way: Windows shows no warning, and updates arrive by themselves.</p></div><a class="badge" href="https://apps.microsoft.com/detail/9NKXFP3CGZ2L?referrer=appbadge&amp;cid=website&amp;mode=full" target="_blank" rel="noopener noreferrer"><img src="https://get.microsoft.com/images/en-us%20light.svg" width="220" height="60" alt="Download from the Microsoft Store"></a></div>
 <div class="ways">
 <div><h3>With one line</h3><p>Open <b>PowerShell</b> from the Start menu, paste this line and press Enter.</p>
 <div class="cmd"><code id="line">irm https://github.com/NSBee/ZoneKeeper/releases/latest/download/install.ps1 | iex</code><button class="btn" type="button" id="copy" aria-live="polite">Copy</button></div>
@@ -139,7 +141,7 @@ footer p+p{margin-top:.5rem;font-size:.9375rem}
 <section class="know wrap"><h2>Good to know</h2>
 <dl>
 <dt>Free and open source</dt><dd>Use it at home and at work. Anyone can <a href="https://github.com/NSBee/ZoneKeeper">read the code</a>.</dd>
-<dt>Private</dt><dd>No account, no ads, and nothing about you is collected. ZoneKeeper only goes online when you click the version number to look for an update.</dd>
+<dt>Private</dt><dd>No account, no ads, and nothing about you is collected. ZoneKeeper only goes online when you click the version number to look for an update. In the version from the Microsoft Store, the Store takes care of updates.</dd>
 <dt>Windows 11</dt><dd>That's what ZoneKeeper is made for and tested on. It may run on Windows 10, but I haven't tested that.</dd>
 <dt>PowerToys FancyZones</dt><dd>It also reacts to Shift + drag. While it's running, ZoneKeeper leaves that to FancyZones, so switch it off if you want to use ZoneKeeper's.</dd>
 <dt>Apps that run as administrator</dt><dd>They can't be moved, because Windows doesn't allow it.</dd>

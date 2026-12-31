@@ -10,7 +10,11 @@ ZoneKeeper is **free and open source**, small (one file, under 350 KB) and needs
 
 ## Install
 
-Open **PowerShell** from the Start menu, paste this line and press Enter:
+<a href="https://apps.microsoft.com/detail/9NKXFP3CGZ2L?referrer=appbadge&amp;cid=github&amp;mode=full"><img src="https://get.microsoft.com/images/en-us%20light.svg" width="220" alt="Download from the Microsoft Store"></a>
+
+The easiest way: Windows shows no warning, and updates arrive by themselves.
+
+**Or with one line:** open **PowerShell** from the Start menu, paste this line and press Enter:
 
 ```powershell
 irm https://github.com/NSBee/ZoneKeeper/releases/latest/download/install.ps1 | iex
@@ -63,10 +67,10 @@ There's more in the settings: Dynamic zones on or off, the gap between your wind
 ## Good to know
 
 - **Windows 11.** That's what ZoneKeeper is made for and tested on. It may run on Windows 10, but I haven't tested that.
-- **Private.** No account, no ads, and nothing about you is collected. ZoneKeeper only goes online when you click the version number to look for an update, and then only to GitHub.
+- **Private.** No account, no ads, and nothing about you is collected. ZoneKeeper only goes online when you click the version number to look for an update, and then only to GitHub. In the version from the Microsoft Store, the Store takes care of updates.
 - **PowerToys FancyZones** also reacts to Shift + drag. While it's running, ZoneKeeper leaves that to FancyZones, so switch it off if you want to use ZoneKeeper's.
 - **Apps that run as administrator** can't be moved, because Windows doesn't allow it.
-- **A warning from Windows?** If you download the file yourself, Windows may say "Windows protected your PC". That's because ZoneKeeper is new and isn't signed with a paid certificate. If you got it from this page, click **More info**, then **Run anyway**, and the installation continues.
+- **A warning from Windows?** If you download the file yourself, Windows may say "Windows protected your PC". That's because ZoneKeeper is new and isn't signed with a paid certificate. If you got it from this page, click **More info**, then **Run anyway**, and the installation continues. The version from the Microsoft Store doesn't show this warning.
 - **Removing it** works like with any other app: Windows Settings > Apps > Installed apps.
 
 ## Questions and ideas
