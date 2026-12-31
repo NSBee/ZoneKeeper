@@ -6,7 +6,7 @@
 
 Draw your zones once and give each one an app. Your apps move in and stay there. And when you sign in, they open in their places by themselves.
 
-ZoneKeeper is **free and open source**, small (one file, under 300 KB) and needs no administrator rights.
+ZoneKeeper is **free and open source**, small (one file, under 350 KB) and needs no administrator rights.
 
 ## Install
 
@@ -28,37 +28,37 @@ Windows may say that it doesn't know the app yet, because ZoneKeeper is new and 
 
 </details>
 
-## Set up your zones
+## Give every app a zone
 
 <picture><source media="(max-width: 767px), (pointer: coarse)" srcset="page/zones-phone.avif"><img src="page/zones.avif" width="100%" alt="A screen is split into zones, a line between them is dragged, each zone gets an app from a list, and after Save the apps fill their zones."></picture>
 
 Split your screen the way you like, drag the lines, and pick an app for each zone. Click **Save**, and your apps move in. Every monitor has its own zones.
 
-## Moved a window? Put it back
+## Need more room? Drag the border
 
-<picture><source media="(max-width: 767px), (pointer: coarse)" srcset="page/drag-phone.avif"><img src="page/drag.avif" width="100%" alt="A chat window is dragged out of its zone. With Shift held, it is dragged back: the zone lights up, and the window snaps in. Then two windows are out of place, and Alt and K bring both back at once."></picture>
+<picture><source media="(max-width: 767px), (pointer: coarse)" srcset="page/dynamic-phone.avif"><img src="page/dynamic.avif" width="100%" alt="Three apps stand in their zones. The mouse grabs the border between them, a yellow line with a handle appears, and all three resize together while it moves. Then Alt and K put the zones back."></picture>
 
-Press **Alt + K** (or your own shortcut), and every app goes back to its zone. Or hold **Shift** while you drag a window: the zone under your mouse lights up, and the window snaps into it. That works with any window and any zone.
-
-## Work now, game night later
-
-<picture><source media="(max-width: 767px), (pointer: coarse)" srcset="page/workspaces-phone.avif"><img src="page/workspaces.avif" width="100%" alt="The workspace Game night is chosen in the menu. The work apps are minimized, and a game library, a chat and a music player take their zones. Ctrl, Alt and 1 bring the work apps back."></picture>
-
-Make a workspace for each part of your day, each with its own zones and apps. Switch from the menu or with a shortcut. The apps you leave are only minimized, never closed.
+Drag the border between your apps, and they resize together. You see how each one looks while you drag. Press **Alt + K** (or your own shortcut), and your zones go back to the way you drew them, with every app in its place.
 
 ## Sign in, and everything is there
 
-<picture><source media="(max-width: 767px), (pointer: coarse)" srcset="page/signin-phone.avif"><img src="page/signin.avif" width="100%" alt="After signing in, the apps open one after another, each in its own zone."></picture>
+<picture><source media="(max-width: 767px), (pointer: coarse)" srcset="page/signin-phone.avif"><img src="page/signin.avif" width="100%" alt="After signing in, the browser, the chat and the music player open one after another, each in the zone it was given."></picture>
 
-ZoneKeeper starts with Windows and opens your apps one by one, each in its zone. You can switch this off at any time.
+ZoneKeeper starts with Windows and opens the apps you chose, each in its own zone. You can switch this off at any time.
+
+## A workspace for everything you do
+
+<picture><source media="(max-width: 767px), (pointer: coarse)" srcset="page/workspaces-phone.avif"><img src="page/workspaces.avif" width="100%" alt="The workspace Game night is chosen in the menu. The work apps are minimized, and a game library, a chat and a music player take their zones. Ctrl, Alt and 1 bring the work apps back."></picture>
+
+Work, gaming, a quiet evening: each workspace has its own zones and apps. Switch from the menu or with a shortcut. The apps you leave are only minimized, never closed.
 
 ## Make it yours
 
 <picture><source media="(max-width: 767px), (pointer: coarse)" srcset="page/effects-phone.avif"><img src="page/effects.avif" width="100%" alt="A window snaps into its corner five times, each time with another effect: edge light, ripple, corner glow, glint and lock in."></picture>
 
-Choose from five snap effects and set their color, brightness and reach, or turn them off.
+Hold **Shift** while you drag a window, and it snaps into the zone under your mouse. Choose from five snap effects and set their color, brightness and reach, or turn them off.
 
-There's more in the settings: a light and dark theme, the gap between your windows, your own shortcuts, and whether ZoneKeeper starts with Windows and opens your apps for you.
+There's more in the settings: Dynamic zones on or off, the gap between your windows, your own shortcuts, and whether ZoneKeeper starts with Windows and opens your apps for you.
 
 ## Good to know
 
