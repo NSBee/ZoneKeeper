@@ -32,6 +32,12 @@ Windows may say that it doesn't know the app yet, because ZoneKeeper is new and 
 
 </details>
 
+## Watch the video
+
+<a href="https://youtu.be/Q0RLOP3H0qE"><img src="page/video.avif" width="100%" alt="The video: a drawing of NSB with Lucky the cat asleep on top of the beanie, next to the ZoneKeeper icon and the words I made this."></a>
+
+Hi, I'm NSB. I'm an artist, and ZoneKeeper is my first app. In this three-minute video, I tell you why I made it and show you what it does.
+
 ## Give every app a zone
 
 <picture><source media="(max-width: 767px), (pointer: coarse)" srcset="page/zones-phone.avif"><img src="page/zones.avif" width="100%" alt="A screen is split into zones, a line between them is dragged, each zone gets an app from a list, and after Save the apps fill their zones."></picture>
